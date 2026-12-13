@@ -1,0 +1,277 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs,graphicx,xcolor,caption,float,placeins}
+\usepackage[a4paper,margin=24mm]{geometry}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\newtheorem{proposition}{Proposition}[section]
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{example}[proposition]{Example}
+\newtheorem{problem}[proposition]{Problem}
+\newtheorem{conjecture}[proposition]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\D}{\mathcal D}
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathrm B}
+\newcommand{\R}{\mathrm R}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\board}[1]{\includegraphics[width=#1]{figures/classical.png}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{0pt}
+\title{Polynomially Evolving Knights on the Square Spiral\\[3pt]\large Mutual exclusion and the problem of nontrivial infinite progression}
+\author{Antoni P. Kodzis}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\vspace{-1.6em}
+\begin{abstract}
+The red and black knight construction of OEIS A392177 and A392178 is extended by allowing each knight's displacement to depend polynomially on the number of knights of its colour introduced after it. We retain mutual exclusion throughout the progression. This gives a partial greedy dynamical system whose failure is characterized by conflicts among previously placed knights. We describe a periodic infinite regime, report finite-board experiments, and formulate the existence problem for an infinite, aperiodic and uniformly recurrent configuration. A finite-prefix result explains why long classical-looking trajectories need not settle this problem.
+\end{abstract}
+
+\paragraph{AI Usage Disclosure}
+The whole paper was produced via GPT-6.2-High, the author was responsible for making it tractable and interesting, while also ensuring it was rigorous.
+
+\section{The underlying knight problem}
+Let $s:\N\to\Z^2$ be the square spiral, starting at $(0,0)$ and proceeding in the directions right, up, left and down, with successive run lengths $1,1,2,2,3,3,\ldots$. Define, for $k\in\Z_{>0}$,
+\[
+ \D(k)=\{(\pm1,\pm k),(\pm k,\pm1)\},
+\]
+where the signs are independent. In the classical construction \cite{black,red}, Black and Red alternately place stationary knights at the least spiral index not yet occupied and not attacked by a knight of the opposite colour. An attack from $v$ reaches precisely $v+\D(2)$. The displacement set is invariant under negation, so the placement rule also prevents the new knight from attacking an existing knight of the other colour. No captures occur.
+
+The displacement family is the $\{1,k\}$-specialization of the generalized leaper graphs studied by Knuth \cite{knuth}, where connectivity and Hamiltonicity are considered for fixed displacement parameters. The two-colour condition also belongs to the family of peaceable-armies problems: A355509 \cite{armies} asks for the maximum size of two mutually nonattacking armies of knights on a finite square board. Constraint-based formulations of the corresponding queens problem are developed in \cite{smith}. Here the objective is chronological greedy placement rather than finite-board optimization.
+
+The OEIS entries list the occupied spiral indices in spatial order. Chronological placement order, recorded separately in A395355 \cite{chron}, need not agree with spatial order. This distinction is essential below, since the displacement will depend on the time of insertion rather than the label of the occupied square.
+
+Related spiral constructions include the trapped-knight walk A316328 \cite{trapped}, which selects the least available spiral index reachable by a single moving knight. In the present construction the knights remain stationary and the new placement is constrained by all previously inserted knights. The unoccupied cells and the shellwise populations in the classical two-colour construction are separately recorded in A392179 and A395358--A395359 \cite{holes,shellb,shellr}; these provide natural comparisons for the spatial statistics below.
+\section{Polynomial movement and strict exclusion}
+\begin{definition}[Relative-age movement]
+Fix $P_\B,P_\R\in\Z[X]$ such that $P_c(a)>0$ for every $a\in\N$. Let $N_c(t)$ be the population of colour $c$ after $t$ successful insertions, and let $v_{c,i}$ be its $i$-th knight, with $i\geq1$. Its relative age and attack set are respectively
+\[
+ N_c(t)-i,\qquad v_{c,i}+\D\bigl(P_c(N_c(t)-i)\bigr).
+\]
+Write $B(t),R(t)$ for the occupied sets and $\A_c(t)$ for the union of the attack sets of colour $c$.
+\end{definition}
+A configuration is admissible when
+\begin{equation}\label{eq:exclusion}
+ B(t)\cap R(t)=B(t)\cap\A_\R(t)=R(t)\cap\A_\B(t)=\varnothing.
+\end{equation}
+Squares attacked by both colours are allowed, provided they are unoccupied. Knights of the same colour do not restrict one another.
+
+At a fixed stage the exclusion condition can be expressed using a directed graph on the occupied vertices, with an arrow whenever one knight can attack another. In the standard terminology of graph theory \cite{diestel}, admissibility requires the absence of edges between the two colour classes in the underlying undirected graph; each individual colour class may contain edges. The dependence of the directed edges on the relative ages is an additional feature of the present model.
+
+For the next colour $c$ and opposite colour $\bar c$, first increase the relative age of all existing knights of colour $c$ by one, and test \eqref{eq:exclusion} on the old occupied sets. If that test fails, the progression terminates. Otherwise, among all vacant squares $s(m)$ choose the least $m$ such that
+\begin{equation}\label{eq:local}
+ s(m)\notin \A_{\bar c}(t),\qquad
+ (s(m)+\D(P_c(0)))\cap\{v_{\bar c,j}\}_j=\varnothing.
+\end{equation}
+Insert the new knight there with age zero. This ordering of the tests ensures that every accepted configuration is admissible. Taking $P_\B=P_\R=2$ recovers the classical problem.
+
+The irreversible placement rule has a structural analogue in sequential adsorption and lattice parking processes \cite{evans,ritchie}. Those models generally use random arrival orders and fixed exclusion rules. The deterministic spiral ordering and the retrospective changes to the attack relation distinguish the progression considered here from those models; their saturation results cannot be applied directly.
+\begin{proposition}[The only infinite-board obstruction]\label{prop:stop}
+At a finite stage of the progression on $\Z^2$, a further insertion is impossible if and only if the population update makes an old knight attack an existing knight of the opposite colour.
+\end{proposition}
+\begin{proof}
+Such an attack is independent of the proposed position of the new knight. Conversely, if no such attack is produced, the occupied squares and the squares excluded by \eqref{eq:local} form a finite set. Every knight has at most eight possible displacements. The infinite spiral must therefore contain a legal square.
+\end{proof}
+\begin{example}
+For $P_\B(X)=X+2$ and $P_\R(X)=X^2+2$, the first fourteen chronological spiral indices are
+\[
+ 0,1,2,3,5,4,9,6,11,10,15,12,20,24.
+\]
+At the attempted fifteenth insertion, the old black knight at $(-2,-2)$ acquires displacement parameter $3$ and attacks the red knight at $(-1,1)$. The fourteenth configuration is admissible, but Proposition~\ref{prop:stop} prevents its continuation.
+\end{example}
+\section{A periodic infinite regime}
+\begin{proposition}[Parity preservation]\label{prop:parity}
+If both $P_\B(a)$ and $P_\R(a)$ are odd for every $a\in\N$, the progression continues indefinitely and fills the entire lattice. Its limiting colouring is the checkerboard.
+\end{proposition}
+\begin{proof}
+For odd $k$, every vector of $\D(k)$ preserves the parity of the sum of the coordinates. Consecutive spiral cells alternate parity. Inductively, the first $t$ cells are occupied, with Black on the even class and Red on the odd class. After the population update the attack sets still preserve parity, and the next spiral cell has the required parity. Thus it is admissible and must be chosen.
+\end{proof}
+\begin{remark}
+For an integer polynomial, evaluation respects congruences \cite[Chs.~V, VII]{hardy}; in particular, odd-valuedness on $\N$ is equivalent to odd-valuedness at $0$ and $1$. Thus the hypothesis of Proposition~\ref{prop:parity} is an arithmetic condition independent of degree.
+\end{remark}
+\section{Finite-board experiments}\label{sec:experiments}
+The following experiments use the first $10^6$ spiral cells, forming a $1000\times1000$ square; displacements leaving the board are discarded. The simulation tests old-pair conflicts before selecting the next square, as in Section~2. We use the notation
+\begin{align*}
+ C(X)&=2,&L(X)&=X+2,&Q(X)&=X^2+2,\\
+ T(X)&=X^3+2,&E(X)&=2X+2,&G(X)&=X^4+2,\\
+ F(X)&=1000X+2,&O(X)&=1000X+3,\\
+ U(X)&=2X^4+3,&V(X)&=2X^5+3.
+\end{align*}
+The order in a pair specifies Black and Red. Figure~\ref{fig:degenerate} shows the nine runs terminating through an old-pair conflict. Although the full board has one million cells, only a small neighbourhood of its centre is occupied in these cases. Coloured empty cells in the figure indicate the local exclusions in \eqref{eq:local}, ignoring the global obstruction in Proposition~\ref{prop:stop}.
+\begin{figure}[!htbp]
+ \centering\includegraphics[width=.94\linewidth]{figures/degenerate.png}
+ \caption{Final admissible configurations of the nine terminating runs, cropped to their central $31\times31$ cells. White cells are vacant and locally admissible to both colours.}\label{fig:degenerate}
+\end{figure}
+The four classical-looking runs $C/C,F/F,C/F,F/C$ each accept $953\,682$ placements, then exhaust the legal cells for the next colour. Their chronological placement histories agree exactly on this board. The two odd-valued runs $O/O,U/V$ fill all $10^6$ cells, as predicted by Proposition~\ref{prop:parity}. Neither finite-board exhaustion nor complete filling constitutes a test of nontrivial infinite recurrence.
+\subsection{Separation and the classical-looking regime}
+For a finite configuration let $S$ be the number of horizontally or vertically adjacent occupied pairs of different colours divided by the total number of horizontally or vertically adjacent occupied pairs. This measures nearest-neighbour mixing, without asserting a macroscopic limit.
+
+The distinction between local pair statistics and long-range structure is also important in the study of spatial correlations of sequential adsorption \cite{evans}. Here $S$ is a deterministic finite-board statistic, rather than an ensemble-averaged correlation.
+\begin{figure}[!htbp]
+ \centering
+ \begin{minipage}[t]{.36\linewidth}\centering
+ \vspace{0pt}\board{\linewidth}\\[-1pt]
+ \small $C/C$ (full board)
+ \end{minipage}\hfill
+ \begin{minipage}[t]{.60\linewidth}\centering
+ \vspace{0pt}\includegraphics[width=\linewidth]{figures/parity.png}\\[-1pt]
+ \small Odd-valued pairs (central crops)
+ \end{minipage}
+ \caption{The classical-looking configuration versus the periodic regime. Yellow in the left panel denotes jointly excluded vacant cells; the rare single-colour exclusions follow the legend in Figure~\ref{fig:degenerate}.}\label{fig:regimes}
+\end{figure}
+The classical-looking group has $S=4756/1850289\approx0.257\%$, while the parity group has $S=1$. The terminated configurations have $S$ between $68\%$ and $73.34\%$, but are too small to characterize large-scale geometry. The distinction between the first two groups is visible in Figure~\ref{fig:regimes}. The OEIS entry A392177 also describes the apparent formation of extensive regions of like-coloured knights \cite{black}; no infinite-scale segregation theorem is assumed here.
+
+The equality of the classical-looking placement histories has a direct explanation. On this board $F(a)>999$ for every $a\geq1$, so older $F$-knights have no in-board attack. However, the newborn displacement is still $2$. The reverse exclusion in \eqref{eq:local} therefore excludes every classical attack square, independently of the older knights' current movements. Consequently the placement rule coincides with the classical rule. The attack fields need not coincide, and the equality of placements is not an isomorphism of the evolving attack systems.
+\subsection{Excluded squares and changes of admissibility}
+For $c\in\{\B,\R\}$, let $E_c(t)$ be the set of empty squares excluded by either test in \eqref{eq:local} for a newborn knight of colour $c$. The intersection $E_\B(t)\cap E_\R(t)$ describes joint local exclusion. The subset excluded for both colours by the reverse test alone is permanently excluded under all continuations keeping the positions of old knights fixed: a newborn's displacement is always $P_c(0)$.
+
+The resulting permanent vacancies are comparable to the vacant sites of saturated exclusion configurations \cite{evans,ritchie}, although temporary exclusion and subsequent reopening have no direct counterpart in a fixed, irreversible exclusion neighbourhood.
+
+The following table gives the number of jointly excluded vacant cells, the permanently excluded subset, the number of cells whose joint local exclusion has reopened at least once, and the maximum number of switches of the joint-exclusion indicator while a cell remains empty. These measurements do not count a global termination as a change of local exclusion.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Pair & Joint & Permanent subset & Reopened & Max. switches\\\midrule
+$C/C,F/F,C/F,F/C$ &45,875&45,875&0&1\\
+$L/L$&39&18&75&5\\
+$L/Q$&30&18&45&4\\
+$Q/L$&22&18&40&4\\
+$C/Q$&19&18&9&3\\
+$Q/C$&18&18&12&3\\
+$Q/Q$&20&18&27&3\\
+$T/T,G/G$&18&18&21&3\\
+$E/E$&37&26&67&6\\
+$O/O,U/V$&0&0&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[H]
+ \centering\includegraphics[width=.74\linewidth]{figures/switches.png}
+ \caption{Actual counts of changes of the joint local-exclusion indicator on central $31\times31$ crops. The finite recurrent changes do not imply periodicity of any infinite trajectory.}\label{fig:switches}
+\end{figure}
+The indicator can change several times for the same square (Figure~\ref{fig:switches}). Thus the finite degenerate regime can contain a genuinely evolving exclusion structure. A nondegenerate regime would require such changes to persist without causing a terminal conflict.
+\FloatBarrier
+\section{The nontrivial infinite progression problem}
+\subsection{Scope of the examples and the general classification problem}\label{subsec:general-scope}
+The polynomials $C(X),L(X),Q(X),T(X),E(X),G(X),F(X),O(X),U(X)$ and $V(X)$ introduced in Section~\ref{sec:experiments} are individual test functions. Their coefficients and degrees were chosen to probe particular movement laws, rather than to represent an exhaustive collection of polynomial families. The general parameter space consists of all ordered pairs
+\[
+ \mathcal P\times\mathcal P,\qquad
+ \mathcal P=\{P\in\Z[X]:P(a)>0\text{ for every }a\in\N\}.
+\]
+There is no bound on the degrees or coefficients in this space. In particular, termination for $L/L$ or $T/T$ does not imply termination for all linear or cubic polynomial pairs. Similarly, agreement of $F/F$ with $C/C$ on the tested board does not establish equivalence of their infinite progressions.
+
+The general classification remains unresolved in this work. Proposition~\ref{prop:parity} establishes a sufficient condition for a periodic infinite progression, and Proposition~\ref{prop:stop} characterizes termination at a given stage; neither classifies arbitrary input polynomials. The finite searches cannot exclude further regimes, including periodic configurations other than the checkerboard, aperiodic configurations without uniform recurrence, or infinite progressions having other forms of spatial organization.
+\begin{problem}[General polynomial classification]\label{prob:classification}
+Characterize the pairs in $\mathcal P\times\mathcal P$ whose strict alternating greedy progression on $\Z^2$ is infinite. For the infinitely extendible pairs, determine which limiting configurations are periodic, aperiodic, or uniformly recurrent.
+\end{problem}
+The normalized subspace $P_\B(0)=P_\R(0)=2$ is of particular interest because it preserves the classical movement of each newborn knight. The existence problem below concerns this subspace; Problem~\ref{prob:classification} is unrestricted within $\mathcal P\times\mathcal P$.
+\subsection{Quasiperiodicity and the existence problem}
+The experiments exhibit early termination, the periodic checkerboard, and finite-board classical-like placement. We ask whether dynamic polynomial movement and mutual exclusion can coexist indefinitely while producing a new spatial structure. To formulate a stronger version, let $\eta:\Z^2\to\{\B,\R,0\}$ be the pointwise limiting configuration of an infinite progression; it exists because occupied squares never change colour or become vacant.
+
+The space $\{\B,\R,0\}^{\Z^2}$ is a finite-alphabet configuration space with the product topology and the translation action of $\Z^2$; see \cite{lind,cecc} for the symbolic-dynamical setting. The spatial orbit closure of $\eta$ provides a natural dynamical object even though the spiral growth rule is not translation-equivariant.
+\begin{definition}[Uniform recurrence and aperiodicity]\label{def:recurrence}
+The configuration $\eta$ is uniformly recurrent if for every finite rectangular pattern occurring in $\eta$, there exists a radius $r$ such that the pattern occurs in every lattice square of side $2r+1$. It is aperiodic if $\eta(v+h)=\eta(v)$ for all $v\in\Z^2$ implies $h=0$.
+\end{definition}
+Uniform recurrence is the lattice-pattern analogue of repetitivity studied for Delone sets by Lagarias and Pleasants \cite{lagarias}. Equivalently, the translation orbit closure of $\eta$ is minimal: bounded recurrence of every occurring finite pattern ensures that every point of the orbit closure contains the same finite patterns, and the converse follows from compactness and minimality. We use \emph{quasiperiodic} in this specified symbolic-dynamical sense (uniform recurrence together with aperiodicity). The stronger structures of model sets, inflation systems and diffraction theory are discussed in \cite{baake}; none is assumed in Definition~\ref{def:recurrence}.
+\begin{problem}[Infinite extendibility]\label{prob:infinite}
+Do there exist two nonconstant positive-on-$\N$ integer polynomials with $P_\B(0)=P_\R(0)=2$ for which the strict greedy progression continues indefinitely on $\Z^2$?
+\end{problem}
+\begin{conjecture}[Nontrivial quasiperiodic regime]\label{conj:quasi}
+There exist polynomials as in Problem~\ref{prob:infinite} for which $\eta$ is aperiodic and uniformly recurrent, and the polynomial updates change local admissibility on vacant squares at arbitrarily late stages.
+\end{conjecture}
+The normalization at zero preserves the newborn knight's classical movement geometry and rules out the parity construction. The conjecture is a proposed existence statement; the experiments provide no verified example satisfying it. A broader version drops the normalization, while a weaker version requires only an aperiodic limiting configuration. One may also ask whether there are infinitely extendible pairs whose limiting configurations are periodic but not checkerboards. These distinctions keep the failure of one proposed regime from being mistaken for a classification of all polynomial pairs.
+
+A natural diagnostic is the rectangular pattern complexity, counting distinct translates of $m\times n$ patterns occurring in $\eta$. Its connection to translation periods is a central question in multidimensional symbolic dynamics; see Cyr and Kra \cite{cyr} and the algebraic approach of Kari and Szabados \cite{kari}. These results motivate examining the pattern language of candidate infinite progressions, but do not by themselves establish recurrence or aperiodicity of the polynomial construction.
+\section{Arithmetic restrictions on infinite coexistence}
+\begin{proposition}[Pairwise criterion]\label{prop:pair}
+Suppose black knight $i$ and red knight $j$ occupy $b_i$ and $r_j$, with $r_j-b_i=(u,v)$. If $\min(\abs{u},\abs{v})\ne1$, the pair can never attack one another. Otherwise put $k=\max(\abs{u},\abs{v})$. Under indefinite alternating insertion the pair is conflict-free from the time of coexistence onwards if and only if
+\begin{align*}
+ k&\notin P_\B(\{a\in\N:a\geq\max(0,j-i)\}),\\
+ k&\notin P_\R(\{a\in\N:a\geq\max(0,i-j-1)\}).
+\end{align*}
+\end{proposition}
+\begin{proof}
+The displacement condition follows directly from $\D(k)$. Black knight $i$ is introduced at turn $2i-1$, red knight $j$ at turn $2j$. At the later of these turns, their relative ages are precisely the lower bounds displayed above. Each subsequently increases through every integer age. An attack occurs exactly when the corresponding polynomial takes the value $k$ at one of these ages.
+\end{proof}
+The criterion reduces future conflicts to membership in polynomial images. If $P$ has positive degree $d$ and positive leading coefficient, then
+\[
+ \#\bigl(P(\N)\cap[1,M]\bigr)=\Theta(M^{1/d})\quad(M\to\infty).
+\]
+Indeed, $P(a)=\Theta(a^d)$ and $P$ is eventually strictly increasing. Higher degrees make the forbidden displacement values sparser, but the placement indices in Proposition~\ref{prop:pair} also determine which tail of each image is relevant.
+
+A first arithmetic test is to reduce $P_c(a)=k$ modulo an integer $m$: the residue set $P_c(\Z/m\Z)$ is finite and an excluded residue rules out equality at every age \cite[Chs.~VII--VIII]{hardy}. Residue membership alone need not imply an integer solution or membership in the requisite tail, so this is only a sufficient test for the absence of the corresponding attack.
+\begin{remark}[Obstruction to a fixed parity separation]
+The subgroup generated by $\bigcup_{a\in\N}\D(P(a))$ is the even-sum sublattice if $P$ is odd-valued, and is $\Z^2$ otherwise. To see this, sign changes give $(2,0),(0,2)$, and the displacement residues modulo $2$ generate either the diagonal subgroup or all of $(\Z/2\Z)^2$. Thus an even value destroys the invariant two-coset mechanism of Proposition~\ref{prop:parity}; it does not rule out more complicated spatial separation.
+
+For a fixed parameter, the generated displacement subgroup describes connectivity of the infinite leaper graph, in the same graph-theoretic framework as \cite{knuth}. Taking the subgroup generated over all relative ages gives an aggregate connectivity obstruction, rather than a statement about simultaneous edges at any particular stage.
+\end{remark}
+\subsection{An extended finite search}
+A separate bounded search tested $94\,608$ ordered pairs drawn from $b+aX+qX^2$, with $1\le b\le8$, $0\le a\le8$, $0\le q\le3$, and $b+aX(X-1)$, with $1\le a\le4$. Both-constant and both-odd-valued pairs were omitted. The search used a $151\times151$ board and a cap of 600 insertions. The recorded maximum survival was 477. For a stage with $t$ occupied cells, at most $t+16N_{\bar c}(t)$ cells are forbidden by occupancy and the two local tests. For $t<600$ this bound is below 5400, so the first admissible cell, if the old-pair test succeeds, lies well inside the search board. Selected outcomes were independently reproduced on the infinite spiral using uncapped integer evaluations; see Table~\ref{tab:search}. No nondegenerate nonperiodic infinite regime follows from this finite family.
+\begin{table}[!htbp]\centering\small
+\begin{tabular}{@{}llr@{}}\toprule
+Black polynomial & Red polynomial & Placements\\\midrule
+$8$ & $X^2+6X+1$ &477\\
+$2X^2+5X+1$ & $8$ &454\\
+$3X^2+8X+8$ & $8$ &398\\
+$3X^2+8X+8$ & $3X^2+8X+8$ &377\\
+$3X^2+8X+2$ & $2$ &116\\
+$3X^2+8X+2$ & $3X^2+8X+2$ &107\\\bottomrule
+\end{tabular}
+\caption{Selected finite trajectories, all ending in old-pair conflicts.}\label{tab:search}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=.65\linewidth]{figures/extended.png}
+\caption{Central $31\times31$ crops of the 477-, 454- and 377-placement examples. Gold marks the old pair that would conflict at the next insertion.}\label{fig:extended}
+\end{figure}
+\section{Why even very large simulations may be insufficient}
+A trajectory which survives many insertions may merely reproduce the classical placement history for an extended initial interval. The following proposition establishes this phenomenon independently of a finite-board boundary.
+\begin{proposition}[Arbitrarily long classical prefixes]\label{prop:prefix}
+For every positive integer $T$ and positive degrees $d,e$, there exist nonconstant polynomials of those degrees, normalized at zero to $2$, for which the first $T$ chronological placements on $\Z^2$ coincide with the classical $C/C$ progression.
+\end{proposition}
+\begin{proof}
+By Proposition~\ref{prop:stop}, the classical progression continues indefinitely: its old attack sets never change and remain mutually exclusive. Fix the finite set of spiral cells up to and including the greatest index selected in its first $T$ insertions. Let $D$ be its diameter in the maximum norm, and take an integer $M>D$. Put
+\[
+ P_\B(X)=2+MX^d,\qquad P_\R(X)=2+MX^e.
+\]
+For any positive relative age, the new displacement has maximum norm at least $M+2>D$, so no older knight can attack a square in the chosen finite set after updating. A zero-age knight has classical displacement. Moreover, the reverse test in \eqref{eq:local} is the classical exclusion by every opposite-colour knight, since the newborn's displacement is $2$ and $\D(2)=-\D(2)$. Hence the first admissible cell at each of the first $T$ turns is exactly the classical one. Induction completes the proof.
+\end{proof}
+\begin{remark}
+Proposition~\ref{prop:prefix} does not imply infinite extendibility for any particular $M$. It proves that arbitrary finite-prefix agreement with the classical construction cannot establish that the evolving systems are equivalent. Nor can a long classical-looking prefix alone demonstrate a new quasiperiodic regime.
+
+This limitation is also visible from the topology of finite-alphabet configuration spaces \cite{lind,cecc}: agreement on a finite window does not determine the translation orbit closure or its minimality. Proposition~\ref{prop:prefix} establishes a stronger, model-specific indistinguishability statement for chronological placements, without assuming that the finite-window limit of arbitrary polynomial parameters remains in the same polynomial family.
+\end{remark}
+\section{Further questions}
+The central difficulty in Conjecture~\ref{conj:quasi} is to preserve the pairwise tail-avoidance criterion while the greedy placement rule determines the geometry. A possible approach is to identify classes of polynomial images and spatial patterns for which the admissibility condition is invariant under extension. The invariant would have to control more than the instantaneous attack fields: Proposition~\ref{prop:pair} shows that all future relative ages matter.
+
+One may first seek an infinitely extendible pair without imposing recurrence, then investigate the finite-pattern language of its limit. Uniform recurrence in Definition~\ref{def:recurrence} is a statement about bounded gaps between occurrences of finite spatial patterns, whereas oscillations in Figure~\ref{fig:switches} concern temporal changes of local constraints. Neither entails the other. Establishing a connection between them, for a specific pair of polynomials, would be a further result rather than an assumption of the model.
+
+For an infinitely extendible pair, two useful quantitative refinements are the rectangular pattern complexity and the least radius required to contain every occurring pattern of a given size. The latter is analogous to the repetitivity function of \cite{lagarias}. Linear repetitivity and patch frequencies are stronger diagnostics than a visual resemblance to a quasiperiodic tiling \cite{lagarias,baake}. Computing these quantities on finite windows would provide exploratory evidence; proving bounds for the limiting configuration remains a separate problem.
+
+\paragraph{Computational scope.} The figures and numerical tables use the recorded arrays and placement histories of the finite experiments. The large-coefficient cases rely on a finite-board cutoff, and the extended search covers only the coefficient ranges stated above. No simulation is presented as proof of the existence conjecture. The accompanying source bundle contains the figure-generation code, input data for the tabulated results, and the simulation and verification programs.
+\clearpage
+\begin{thebibliography}{99}\small
+\bibitem{black} The OEIS Foundation Inc., \emph{A392177: Black knights on the square spiral}, \url{https://oeis.org/A392177}.
+\bibitem{red} The OEIS Foundation Inc., \emph{A392178: Red knights on the square spiral}, \url{https://oeis.org/A392178}.
+\bibitem{knuth} D.~E. Knuth, Leaper graphs, \emph{The Mathematical Gazette} \textbf{78} (1994), 274--297. \href{https://arxiv.org/abs/math/9411240}{arXiv:math/9411240}.
+\bibitem{armies} The OEIS Foundation Inc., \emph{A355509: Peaceable coexisting armies of knights}, \url{https://oeis.org/A355509}.
+\bibitem{smith} B.~M. Smith, K.~E. Petrie and I.~P. Gent, Models and symmetry breaking for `peaceable armies of queens', in \emph{Integration of AI and OR Techniques in Constraint Programming for Combinatorial Optimization Problems}, LNCS \textbf{3011}, Springer, 2004, 271--286. \href{https://doi.org/10.1007/978-3-540-24664-0_19}{doi:10.1007/978-3-540-24664-0\_19}.
+\bibitem{chron} The OEIS Foundation Inc., \emph{A395355: Chronological placement order of red and black knights}, \url{https://oeis.org/A395355}.
+\bibitem{trapped} The OEIS Foundation Inc., \emph{A316328: Lexicographically earliest knight's path on the square spiral}, \url{https://oeis.org/A316328}.
+\bibitem{holes} The OEIS Foundation Inc., \emph{A392179: Unoccupied squares in the two-colour knight spiral}, \url{https://oeis.org/A392179}.
+\bibitem{shellb} The OEIS Foundation Inc., \emph{A395358: Number of black knights in each shell}, \url{https://oeis.org/A395358}.
+\bibitem{shellr} The OEIS Foundation Inc., \emph{A395359: Number of red knights in each shell}, \url{https://oeis.org/A395359}.
+\bibitem{diestel} R. Diestel, \emph{Graph Theory}, 5th ed., Graduate Texts in Mathematics \textbf{173}, Springer, 2017. \href{https://doi.org/10.1007/978-3-662-53622-3}{doi:10.1007/978-3-662-53622-3}.
+\bibitem{evans} J.~W. Evans, Random and cooperative sequential adsorption, \emph{Reviews of Modern Physics} \textbf{65} (1993), 1281--1329. \href{https://doi.org/10.1103/RevModPhys.65.1281}{doi:10.1103/RevModPhys.65.1281}.
+\bibitem{ritchie} T.~L. Ritchie, Construction of the thermodynamic jamming limit for the parking process and other exclusion schemes on $\Z^d$, \emph{Journal of Statistical Physics} \textbf{122} (2006), 381--398. \href{https://arxiv.org/abs/math/0412343}{arXiv:math/0412343}.
+\bibitem{hardy} G.~H. Hardy and E.~M. Wright, \emph{An Introduction to the Theory of Numbers}, 6th ed., revised by D.~R. Heath-Brown and J.~H. Silverman, Oxford University Press, 2008. \href{https://academic.oup.com/book/54489}{Publisher record}.
+\bibitem{lind} D. Lind and B. Marcus, \emph{An Introduction to Symbolic Dynamics and Coding}, 2nd ed., Cambridge University Press, 2021. \href{https://doi.org/10.1017/9781108899727}{doi:10.1017/9781108899727}.
+\bibitem{cecc} T. Ceccherini-Silberstein and M. Coornaert, \emph{Cellular Automata and Groups}, Springer, 2010. \href{https://doi.org/10.1007/978-3-642-14034-1}{doi:10.1007/978-3-642-14034-1}.
+\bibitem{lagarias} J.~C. Lagarias and P.~A.~B. Pleasants, Repetitive Delone sets and quasicrystals, \emph{Ergodic Theory and Dynamical Systems} \textbf{23} (2003), 831--867. \href{https://doi.org/10.1017/S0143385702001566}{doi:10.1017/S0143385702001566}.
+\bibitem{baake} M. Baake and U. Grimm, \emph{Aperiodic Order}, Vol.~1: A Mathematical Invitation, Cambridge University Press, 2013. \href{https://doi.org/10.1017/CBO9781139025256}{doi:10.1017/CBO9781139025256}.
+\bibitem{cyr} V. Cyr and B. Kra, Nonexpansive $\Z^2$-subdynamics and Nivat's conjecture, \emph{Transactions of the American Mathematical Society} \textbf{367} (2015). \href{https://doi.org/10.1090/S0002-9947-2015-06391-0}{doi:10.1090/S0002-9947-2015-06391-0}.
+\bibitem{kari} J. Kari and M. Szabados, An algebraic geometric approach to Nivat's conjecture, \emph{Information and Computation} \textbf{271} (2020), 104481. \href{https://doi.org/10.1016/j.ic.2019.104481}{doi:10.1016/j.ic.2019.104481}.
+\end{thebibliography}
+\end{document}
